@@ -129,6 +129,13 @@ def main(args):
                     x[3] for x in dataloaders["testing"].dataset.data_to_iterate
                 ]
 
+                # Filter out images without corresponding ground truth masks (e.g., 'good' images in MVTec)
+                valid_indices = [i for i, mp in enumerate(mask_paths) if mp is not None]
+                image_paths = [image_paths[i] for i in valid_indices]
+                mask_paths = [mask_paths[i] for i in valid_indices]
+                scores = scores[valid_indices]
+                segmentations = segmentations[valid_indices]
+
                 def image_transform(image):
                     in_std = np.array(
                         dataloaders["testing"].dataset.transform_std
